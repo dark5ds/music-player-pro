@@ -60,6 +60,8 @@ The project follows a clean separation of concerns:
 │   │   └── widget.html     # OBS Overlay Widget
 │   └── vendor/             # Composer dependencies
 └── data/                   # Persistent database volumes
+```
+
 🚀 Getting Started
 Prerequisites
 Docker
