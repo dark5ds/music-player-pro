@@ -1,0 +1,14 @@
+
+# Dependências
+/vendor/
+.env
+
+# Dados e Música (Nunca enviar ficheiros pesados para o GitHub)
+/music/
+/data/db/
+
+# Sistema e Logs
+*.log
+.DS_Store
+Thumbs.db
+

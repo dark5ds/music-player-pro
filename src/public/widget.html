@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Widget for OBS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* O fundo é transparente para o OBS mostrar o teu conteúdo por trás */
+        body { 
+            background-color: rgba(0, 0, 0, 0); 
+            margin: 0; 
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+        }
+
+        /* Animação de entrada e saída */
+        #widget-container {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .widget-hidden {
+            opacity: 0;
+            transform: translateX(-20px) scale(0.9);
+        }
+
+        .widget-visible {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Container do Widget -->
+    <div id="widget-container" class="widget-hidden glass w-80 p-4 rounded-xl flex items-center gap-4">
+        <!-- Ícone Animado -->
+        <div class="w-12 h-12 bg-sky-500 rounded-full flex items-center justify-center text-white flex-shrink-0 shadow-lg shadow-sky-500/40">
+            <i data-lucide="music" id="widget-icon"></i>
+        </div>
+        
+        <!-- Informação da Música -->
+        <div class="overflow-hidden">
+            <div id="song-title" class="text-white font-bold truncate text-base">Aguardando música...</div>
+            <div id="song-artist" class="text-sky-400 text-xs truncate">Pronto para tocar</div>
+        </div>
+    </div>
+
+    <script>
+        const widgetContainer = document.getElementById('widget-container');
+        const titleEl = document.getElementById('song-title');
+        const artistEl = document.getElementById('song-artist');
+        const iconEl = document.getElementById('widget-icon');
+
+        // Criar o canal de comunicação (O nome deve ser IGUAL ao do player.js)
+        const musicChannel = new BroadcastChannel('music_player_sync');
+
+        console.log("🕵️ [WIDGET] Canal de música inicializado. Aguardando sinal...");
+
+        // Escuta as mensagens do Player
+        musicChannel.onmessage = (event) => {
+            console.log("📩 [WIDGET] Mensagem recebida:", event.data);
+            const { action, title, artist } = event.data;
+
+            if (action === 'play') {
+                // 1. Atualiza o texto
+                titleEl.innerText = title;
+                artistEl.innerText = artist;
+                
+                // 2. Faz o Widget aparecer com animação
+                widgetContainer.classList.remove('widget-hidden');
+                widgetContainer.classList.add('widget-visible');
+                
+                // 3. Muda o ícone para um símbolo de "playing" (opcional)
+                iconEl.setAttribute('data-lucide', 'music');
+                lucide.createIcons();
+
+            } else if (action === 'pause' || action === 'stopped') {
+                // Faz o Widget desaparecer
+                widgetContainer.classList.remove('widget-visible');
+                widgetContainer.classList.add('widget-hidden');
+            }
+        };
+
+        // Inicializa os ícones do Lucide
+        lucide.createIcons();
+
+        // Log de erro para facilitar debug
+        musicChannel.onmessageerror = (err) => {
+            console.error("❌ [WIDGET] Erro de comunicação:", err);
+        };
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,51 @@
+services:
+  # PHP + Apache
+  web:
+    build:
+      context: .
+      dockerfile: .docker/php/Dockerfile
+    container_name: music_web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./src:/var/www/html
+      - ${MUSIC_PATH}:/var/www/music:ro # 'ro' para Read-Only (Segurança!)
+    env_file:
+      - .env
+    depends_on:
+      - db
+    networks:
+      - music_network
+
+  # MariaDB
+  db:
+    image: mariadb:latest
+    container_name: music_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./data/db:/var/lib/mysql
+    networks:
+      - music_network
+
+  # phpMyAdmin (Gestão visual)
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: music_phpmyadmin
+    environment:
+      PMA_ARBITRARY: 1
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    ports:
+      - "8081:80"
+    depends_on:
+      - db
+    networks:
+      - music_network
+
+networks:
+  music_network:
+    driver: bridge
