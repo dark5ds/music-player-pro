@@ -2,101 +2,107 @@
 <html lang="pt">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Music Widget for OBS</title>
+    <title>Dark5ds OBS Widget</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        /* O fundo é transparente para o OBS mostrar o teu conteúdo por trás */
-        body { 
-            background-color: rgba(0, 0, 0, 0); 
-            margin: 0; 
+        body {
+            background-color: rgba(0, 0, 0, 0); /* Totalmente transparente */
+            margin: 0;
             overflow: hidden;
             font-family: 'Inter', sans-serif;
         }
-
-        .glass {
-            background: rgba(15, 23, 42, 0.8);
-            backdrop-filter: blur(12px);
+        .widget-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(11, 14, 20, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 0.75rem 1.5rem;
+            border-radius: 1rem;
             border: 1px solid rgba(255, 255, 255, 0.1);
+            width: fit-content;
             box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+            animation: slideIn 0.5s ease-out;
         }
-
-        /* Animação de entrada e saída */
-        #widget-container {
-            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
         }
-
-        .widget-hidden {
-            opacity: 0;
-            transform: translateX(-20px) scale(0.9);
-        }
-
-        .widget-visible {
-            opacity: 1;
-            transform: translateX(0) scale(1);
+        .progress-bar-bg {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: #0047FF;
+            width: 0%;
+            transition: width 0.1s linear;
         }
     </style>
 </head>
 <body>
 
-    <!-- Container do Widget -->
-    <div id="widget-container" class="widget-hidden glass w-80 p-4 rounded-xl flex items-center gap-4">
+    <div class="widget-container" id="widget">
         <!-- Ícone Animado -->
-        <div class="w-12 h-12 bg-sky-500 rounded-full flex items-center justify-center text-white flex-shrink-0 shadow-lg shadow-sky-500/40">
-            <i data-lucide="music" id="widget-icon"></i>
+        <div id="status-icon" class="text-sky-400">
+            <i data-lucide="music" class="w-6 h-6"></i>
         </div>
-        
-        <!-- Informação da Música -->
-        <div class="overflow-hidden">
-            <div id="song-title" class="text-white font-bold truncate text-base">Aguardando música...</div>
-            <div id="song-artist" class="text-sky-400 text-xs truncate">Pronto para tocar</div>
+
+        <!-- Info da Música -->
+        <div class="flex flex-col min-w-[200px]">
+            <span id="ws-title" class="text-white font-bold text-sm truncate w-48">Aguardando música...</span>
+            <span id="ws-artist" class="text-gray-400 text-xs truncate w-48">Selecione um tema</span>
+        </div>
+
+        <!-- Status de Play/Pause -->
+        <div id="ws-status" class="text-gray-500">
+            <i data-lucide="pause" class="w-4 h-4"></i>
+        </div>
+
+        <!-- Barra de Progresso (Visual) -->
+        <div class="absolute bottom-0 left-0 w-full h-1 bg-white/10 rounded-full overflow-hidden">
+            <div id="ws-progress" class="h-full bg-sky-500 w-0 transition-all duration-100"></div>
         </div>
     </div>
 
     <script>
-        const widgetContainer = document.getElementById('widget-container');
-        const titleEl = document.getElementById('song-title');
-        const artistEl = document.getElementById('song-artist');
-        const iconEl = document.getElementById('widget-icon');
-
-        // Criar o canal de comunicação (O nome deve ser IGUAL ao do player.js)
         const musicChannel = new BroadcastChannel('music_player_sync');
+        
+        const wsTitle = document.getElementById('ws-title');
+        const wsArtist = document.getElementById('ws-artist');
+        const wsStatus = document.getElementById('ws-status');
+        const wsProgress = document.getElementById('ws-progress');
+        const statusIcon = document.getElementById('status-icon');
 
-        console.log("🕵️ [WIDGET] Canal de música inicializado. Aguardando sinal...");
-
-        // Escuta as mensagens do Player
         musicChannel.onmessage = (event) => {
-            console.log("📩 [WIDGET] Mensagem recebida:", event.data);
-            const { action, title, artist } = event.data;
+            const { action, title, artist, currentTime, duration } = event.data;
 
             if (action === 'play') {
-                // 1. Atualiza o texto
-                titleEl.innerText = title;
-                artistEl.innerText = artist;
-                
-                // 2. Faz o Widget aparecer com animação
-                widgetContainer.classList.remove('widget-hidden');
-                widgetContainer.classList.add('widget-visible');
-                
-                // 3. Muda o ícone para um símbolo de "playing" (opcional)
-                iconEl.setAttribute('data-lucide', 'music');
+                wsTitle.innerText = title;
+                wsArtist.innerText = artist;
+                wsStatus.innerHTML = `<i data-lucide="pause" class="w-4 h-4"></i>`;
+                statusIcon.classList.add('animate-pulse');
                 lucide.createIcons();
-
-            } else if (action === 'pause' || action === 'stopped') {
-                // Faz o Widget desaparecer
-                widgetContainer.classList.remove('widget-visible');
-                widgetContainer.classList.add('widget-hidden');
+            } 
+            else if (action === 'pause') {
+                wsStatus.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i>`;
+                statusIcon.classList.remove('animate-pulse');
+                lucide.createIcons();
+            }
+            else if (action === 'sync_progress') {
+                // Atualiza a barra de progresso do widget
+                const percent = (currentTime / duration) * 100;
+                wsProgress.style.width = `${percent}%`;
+            }
+            else if (action === 'stopped') {
+                wsTitle.innerText = "Música Terminada";
+                wsArtist.innerText = "---";
+                wsProgress.style.width = `0%`;
+                statusIcon.classList.remove('animate-pulse');
             }
         };
 
-        // Inicializa os ícones do Lucide
         lucide.createIcons();
-
-        // Log de erro para facilitar debug
-        musicChannel.onmessageerror = (err) => {
-            console.error("❌ [WIDGET] Erro de comunicação:", err);
-        };
     </script>
 </body>
 </html>

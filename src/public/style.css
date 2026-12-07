@@ -1,29 +1,20 @@
-/* Importar fonte Inter */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
 
-/* Design Tokens - Dark5ds Ecosystem */
 :root {
-    /* Tema Default: Dark5ds */
     --ds-primary: #0047FF;
-    --ds-primary-glow: rgba(0, 71, 255, 0.5);
+    --ds-primary-glow: rgba(0, 71, 255, 0.4);
     --ds-accent: #FFD700;
     --ds-bg-dark: #0B0E14;
     --ds-bg-surface: #1A1B2E;
-    --ds-bg-gradient: linear-gradient(135deg, #0B0E14 0%, #1A1B2E 100%);
+    --ds-bg-gradient: linear-gradient(180deg, #1a1b2e 0%, #0b0e14 100%);
     --ds-text-main: #FFFFFF;
     --ds-text-muted: #A0A0A0;
-    --ds-text-dim: #6B6B6B;
-    --ds-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
 }
 
-/* Tema Alternativo: Ocean (Exemplo de como expandir) */
 [data-theme="ocean"] {
     --ds-primary: #00d2ff;
-    --ds-primary-glow: rgba(0, 210, 255, 0.5);
+    --ds-primary-glow: rgba(0, 210, 255, 0.4);
     --ds-accent: #00ff88;
-    --ds-bg-dark: #001a2e;
-    --ds-bg-surface: #002b4d;
-    --ds-bg-gradient: linear-gradient(135deg, #001a2e 0%, #002b4d 100%);
 }
 
 body {
@@ -32,26 +23,44 @@ body {
     font-family: 'Inter', sans-serif;
     margin: 0;
     height: 100vh;
-    overflow: hidden;
-    transition: background 0.5s ease;
 }
 
 .glass {
-    background: rgba(26, 27, 46, 0.7);
+    background: rgba(255, 255, 255, 0.05);
     backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.btn-primary-glow {
-    box-shadow: 0 0 15px var(--ds-primary-glow);
+.song-card {
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.song-card:hover {
+    background-color: rgba(255, 255, 255, 0.05);
 }
 
 .active-song {
-    background-color: var(--ds-surface);
-    border-left: 4px solid var(--ds-accent);
+    background-color: rgba(0, 71, 255, 0.15) !important;
+    border-left: 4px solid var(--ds-primary);
 }
 
-/* Customização do Slider (Range) */
 input[type='range'] {
     accent-color: var(--ds-primary);
+    cursor: pointer;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
 }
