@@ -1,4 +1,3 @@
-markdown
 # Dark5ds Pro Music Player 🎵
 
 A professional-grade, database-driven music streaming engine designed for high-performance hosting on Ubuntu servers. Featuring real-time synchronization for live streamers via the **BroadcastChannel API**.
